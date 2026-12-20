@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pera Tracker has moved</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="/">
+<meta http-equiv="refresh" content="0;url=/">
+<script>
+// Retire the old service worker that was registered at /pera-tracker/.
+if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => { if (new URL(r.scope).pathname.startsWith('/pera-tracker/')) r.unregister(); })).catch(() => {});
+location.replace('/' + location.hash);
+</script>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 system-ui,sans-serif;background:#00463c;color:#fff;text-align:center;padding:24px}a{color:#e6f5c8}</style>
+</head>
+<body>
+<p>Pera Tracker moved to <a href="/">lancebimbo-png.github.io</a>.<br>Your entries are still there.</p>
+</body>
+</html>

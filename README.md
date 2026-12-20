@@ -2,7 +2,7 @@
 
 A simple personal money tracker in Philippine pesos (₱). Log what comes in and what goes out, and see where your money went.
 
-**Use it:** https://lancebimbo-png.github.io/pera-tracker/
+**Use it:** https://lancebimbo-png.github.io/
 
 ## Features
 
