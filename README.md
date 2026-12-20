@@ -11,17 +11,21 @@ A simple personal money tracker in Philippine pesos (₱). Log what comes in and
 - "Where your money went": spending by category for any month.
 - A six-month chart of money in vs. money out.
 - Entries grouped by day, with search, a month filter, edit, delete and undo.
-- Sample entries on first visit, removed with one click.
-- Backup code to move your entries to another device, and a CSV copy for spreadsheets.
+- No login or account. Starts empty, ready for your own entries.
+- Works offline: after your first visit it opens and saves entries with no internet.
+- Install it to your home screen or desktop like an app.
+- Download a backup file and restore it on any device. Backup codes and a CSV copy for spreadsheets also work.
 
 ## Your data
 
-Everything is saved in your own browser (localStorage). Nothing is sent to a server, and nobody else can see your entries. Clearing your browser data deletes them, so copy a backup code now and then.
+Everything is saved in your own browser (localStorage). Nothing is sent to a server, and nobody else can see your entries. The app asks the browser to keep this storage, but clearing your browser data still deletes it, so download a backup now and then.
 
 ## Run it locally
 
-It's a single `index.html` with no build step. Open it in a browser, or serve the folder:
+There's no build step. The files are `index.html`, `sw.js` (offline support), `manifest.webmanifest` and `icon.svg`. Serve the folder:
 
 ```sh
 npx serve .
 ```
+
+Opening `index.html` directly works too, but offline support and installing need it served over http(s), because service workers don't run on `file://`.

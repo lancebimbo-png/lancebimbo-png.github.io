@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pera Tracker</title>
 <meta name="claude:search" content="A personal money tracker in Philippine pesos. Log income and expenses with a category and date, see your balance, this month's totals, where your money went by category and a six-month income versus expense chart. Entries stay in your own browser, with a backup code and CSV copy. Also known as an expense tracker, budget app or gastos log.">
+<meta name="theme-color" content="#00463c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pera">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -44,6 +50,11 @@ input,select{min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid
 .mrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:14px;font-size:14px;color:#cfe3da}
 #top select{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#fff;width:auto}
 #top select option{color:#10201c;background:#fff}
+.hd{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+#off{font:600 13px Inter,sans-serif;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:4px 12px}
+#off::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ffb4a6;margin-right:7px;vertical-align:1px}
+#off[hidden]{display:none}
+.hide{display:none}
 
 /* Add form card */
 #add{background:var(--bg);color:var(--ink);border-radius:14px;padding:clamp(16px,2.4vw,24px);display:grid;gap:12px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
@@ -89,10 +100,6 @@ label{display:grid;gap:5px;font-size:14px;font-weight:500;color:var(--muted)}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:16px}
 .bar .f{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 380px;justify-content:flex-end}
 .bar input{flex:1 1 200px;width:auto}.bar select{width:auto}
-.banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#fff4d6;color:#4a3800;border-radius:10px;padding:10px 14px;margin-bottom:16px}
-:root[data-theme=dark] .banner{background:#3a2f0c;color:#ffe9a8}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .banner{background:#3a2f0c;color:#ffe9a8}}
-.banner button{border-color:currentColor}
 .day{margin-bottom:18px}
 .day h3{display:flex;justify-content:space-between;gap:10px;font:600 14px Inter,sans-serif;color:var(--muted);padding:6px 0;border-bottom:1px solid var(--line)}
 .day ul{list-style:none;margin:0;padding:0}
@@ -124,7 +131,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
 <section id="top" class="band">
  <div class="wrap top">
   <div>
-   <h1>Pera Tracker</h1>
+   <div class="hd"><h1>Pera Tracker</h1><span id="off" role="status" hidden>Offline · entries still save</span></div>
    <p class="bal">Your balance<b id="bal" class="tnum">₱0</b></p>
    <div class="figs" aria-live="polite">
     <div><small>Money in</small><b id="mIn">₱0</b></div>
@@ -179,7 +186,6 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
     <button id="undo" type="button" disabled>Undo</button>
    </div>
   </div>
-  <div class="banner" id="banner" hidden><span>These are sample entries so you can see how it works.</span><button id="clearS" type="button">Clear samples</button></div>
   <div id="list"></div>
  </div>
 </section>
@@ -187,7 +193,13 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
 <section class="band bk">
  <div class="wrap">
   <h2>Keep your entries safe</h2>
-  <p class="sub">Your entries are saved only in this browser on this device. Copy a backup code to move them to another phone or browser, or copy them as CSV for a spreadsheet.</p>
+  <p class="sub">No account needed. Your entries live on this device and work offline. Download a backup to keep them safe or move them to another phone or browser.</p>
+  <div class="row">
+   <button id="dl" type="button">Download backup</button>
+   <button id="upB" type="button">Restore from file</button>
+   <input id="file" class="hide" type="file" accept=".json,.txt,application/json,text/plain">
+   <button id="install" type="button" hidden>Install app</button>
+  </div>
   <div class="row">
    <button id="copyB" type="button">Copy backup code</button>
    <button id="copyC" type="button">Copy as CSV</button>
@@ -199,7 +211,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
   <p id="msg" role="status"></p>
  </div>
 </section>
-<footer class="band"><div class="wrap">Pera Tracker keeps everything on your device. Nobody else can see your entries.</div></footer>
+<footer class="band"><div class="wrap">No login, no server. Works offline. Everything stays on your device, and nobody else can see your entries.</div></footer>
 <div id="toast" role="status"><span id="toastT"></span><button id="toastU" type="button">Undo</button></div>
 
 <script>
@@ -221,7 +233,7 @@ const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.trim()))));
 const cleanE=e=>{const t=e&&e.t==='in'?'in':'out',amt=Math.round(Math.abs(parseFloat(e&&e.amt))*100)/100;const date=/^\d{4}-\d{2}-\d{2}$/.test(e&&e.date)?e.date:null;
  if(!isFinite(amt)||amt<=0||!date)return null;
- return{id:String(e.id||Math.random().toString(36).slice(2)),t,amt,desc:String(e.desc??'').slice(0,80),cat:CATS[t].includes(e.cat)?e.cat:'Other',date,...(e.sample?{sample:true}:{})}};
+ return{id:String(e.id||Math.random().toString(36).slice(2)),t,amt,desc:String(e.desc??'').slice(0,80),cat:CATS[t].includes(e.cat)?e.cat:'Other',date}};
 const csv=es=>['Date,Type,Category,Description,Amount (PHP)',...es.map(e=>[e.date,e.t==='in'?'Income':'Expense',e.cat,e.desc,sign(e)].map(v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v).join(','))].join('\n');
 /*end pure*/
 
@@ -232,19 +244,11 @@ const monName=(k,long)=>{const[y,m]=k.split('-').map(Number);return new Date(y,m
 const dayName=s=>{const t=today(),d=pdate(s),y=new Date();y.setDate(y.getDate()-1);if(s===t)return'Today';if(s===iso(y))return'Yesterday';return d.toLocaleDateString('en-PH',{weekday:'short',day:'numeric',month:'short',year:d.getFullYear()===new Date().getFullYear()?undefined:'numeric'})};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
-function samples(){
- const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
- return[['in',8000,'Monthly allowance','Allowance',2],['out',189,'Jollibee lunch','Food',0],['out',26,'Jeepney fare','Transport',0],['out',99,'Globe load','Load & internet',1],
- ['out',120,'Milk tea','Fun',3],['out',245,'Grab ride home','Transport',5],['out',60,'Photocopy and printing','School',6],['in',1500,'Tutoring','Sideline',8],
- ['out',450,'Shopee order','Shopping',9],['out',720,'Groceries','Food',12],['out',850,'Electric bill share','Bills',15],
- ['in',8000,'Monthly allowance','Allowance',33],['out',2300,'Food for the month','Food',40],['out',900,'Transport','Transport',42],['out',330,'Movie','Fun',38],['in',1500,'Tutoring','Sideline',45],
- ['in',8000,'Monthly allowance','Allowance',63],['out',2450,'Food for the month','Food',68],['out',1500,'School project','School',70],['out',850,'Transport','Transport',72]]
- .map(([t,amt,desc,cat,d],i)=>({id:'s'+i,t,amt,desc,cat,date:ago(d),sample:true}));
-}
-
 let S={entries:[],month:'',lmonth:'',q:''},past=[],editing=null,type='out';
 
-function save(){try{localStorage.setItem(KEY,JSON.stringify({v:1,entries:S.entries}))}catch(e){}}
+let asked=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify({v:1,entries:S.entries}))}catch(e){}
+ if(!asked&&S.entries.length){asked=true;try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}}}
 function mutate(fn,label){past.push(JSON.stringify(S.entries));if(past.length>50)past.shift();fn();save();render();$('undo').disabled=false;if(label)toast(label)}
 function undo(){if(!past.length)return;S.entries=JSON.parse(past.pop());save();render();$('undo').disabled=!past.length;hideToast()}
 let tt=0;function toast(t){$('toastT').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(hideToast,6000)}
@@ -274,7 +278,6 @@ $('list').addEventListener('click',e=>{const b=e.target.closest('button[data-a]'
  if(b.dataset.a==='del')mutate(()=>{S.entries=S.entries.filter(x=>x.id!==id)},`Deleted ${en.desc}`);
  else{editing=id;$('add').classList.add('editing');$('formT').textContent='Edit entry';setType(en.t);$('cat').value=en.cat;$('amt').value=en.amt;$('desc').value=en.desc;$('date').value=en.date;$('err').textContent='';$('add').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});$('amt').focus({preventScroll:true})}
 });
-$('clearS').addEventListener('click',()=>mutate(()=>{S.entries=S.entries.filter(e=>!e.sample)},'Samples cleared'));
 $('undo').addEventListener('click',undo);$('toastU').addEventListener('click',undo);
 $('q').addEventListener('input',e=>{S.q=e.target.value;renderList()});
 $('lmonth').addEventListener('change',e=>{S.lmonth=e.target.value;renderList()});
@@ -284,11 +287,27 @@ $('month').addEventListener('change',e=>{S.month=e.target.value;render()});
 const say=t=>{$('msg').textContent=t};
 async function copy(text,btn){try{await navigator.clipboard.writeText(text);const o=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=o,1500)}
  catch(e){$('code').value=text;$('code').select();say('Copying is blocked here. The text is selected in the box above, so copy it from there.')}}
-$('copyB').addEventListener('click',e=>copy(enc({v:1,entries:S.entries.filter(x=>!x.sample)}),e.currentTarget));
+$('copyB').addEventListener('click',e=>copy(enc({v:1,entries:S.entries}),e.currentTarget));
 $('copyC').addEventListener('click',e=>copy(csv([...S.entries].sort((a,b)=>a.date.localeCompare(b.date))),e.currentTarget));
-$('restore').addEventListener('click',()=>{try{const o=dec($('code').value);const es=(Array.isArray(o)?o:o.entries).map(cleanE).filter(Boolean);
- mutate(()=>{const ids=new Set(S.entries.map(x=>x.id));S.entries=S.entries.filter(x=>!x.sample).concat(es.filter(x=>!ids.has(x.id)))},`Restored ${es.length} entries`);$('code').value='';say(`Restored ${es.length} entries. Entries already here were kept.`)}
+function restoreFrom(o){const es=(Array.isArray(o)?o:o.entries).filter(x=>!(x&&x.sample)).map(cleanE).filter(Boolean);
+ const n=`${es.length} ${es.length===1?'entry':'entries'}`;
+ let added=0;mutate(()=>{const ids=new Set(S.entries.map(x=>x.id));const nw=es.filter(x=>!ids.has(x.id));added=nw.length;S.entries=S.entries.concat(nw)},`Restored ${n}`);
+ say(`Restored ${n} (${added} new). Entries already here were kept.`)}
+const parseBackup=s=>{s=s.trim();try{return JSON.parse(s)}catch(e){return dec(s)}};
+$('restore').addEventListener('click',()=>{try{restoreFrom(parseBackup($('code').value));$('code').value=''}
  catch(e){say('That backup code could not be read. Check that you copied all of it.')}});
+$('dl').addEventListener('click',()=>{const b=new Blob([JSON.stringify({v:1,app:'pera-tracker',entries:S.entries},null,1)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`pera-backup-${today()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);say(`Downloaded a backup of ${S.entries.length} entries.`)});
+$('upB').addEventListener('click',()=>$('file').click());
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{restoreFrom(parseBackup(await f.text()))}catch(err){say('That file could not be read. Pick a Pera Tracker backup (.json).')}});
+
+/* ---------- offline + install ---------- */
+const net=()=>{$('off').hidden=navigator.onLine};addEventListener('online',net);addEventListener('offline',net);net();
+let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('install').hidden=false});
+addEventListener('appinstalled',()=>{inst=null;$('install').hidden=true;say('Installed. Open Pera Tracker from your home screen, even offline.')});
+$('install').addEventListener('click',async()=>{if(!inst)return;inst.prompt();await inst.userChoice;inst=null;$('install').hidden=true});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')&&!window.claude)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 /* ---------- render ---------- */
 function monthOpts(){const set=new Set(S.entries.map(e=>mkey(e.date)));set.add(mkey(today()));return[...set].sort().reverse()}
@@ -303,7 +322,6 @@ function render(){
  $('catT').textContent=cs.length?`Most went to ${cs[0][0].toLowerCase()}`:'Where your money went';
  $('catP').textContent=cs.length?`${full(cs[0][1])} of ${full(tot)} spent in ${monName(S.month,true)}.`:`No expenses in ${monName(S.month,true)} yet.`;
  $('cats').innerHTML=cs.length?cs.map(([c,v])=>`<div class="cat"><div class="t"><span>${esc(c)}<em>${Math.round(v/tot*100)}%</em></span><b>${full(v)}</b></div><div class="track"><div style="width:${Math.max(2,v/cs[0][1]*100)}%"></div></div></div>`).join(''):'<p class="empty">Add an expense and it shows up here by category.</p>';
- $('banner').hidden=!S.entries.some(e=>e.sample);
  renderList();drawChart();
 }
 function renderList(){
@@ -334,7 +352,9 @@ function start(d){
  let es=null;
  if(d&&Array.isArray(d.entries))es=d.entries;
  else{try{const j=localStorage.getItem(KEY);if(j){const o=JSON.parse(j);if(Array.isArray(o.entries))es=o.entries}}catch(e){}}
- S.entries=(es??samples()).map(cleanE).filter(Boolean);
+ es=es??[];const hadSamples=es.some(e=>e&&e.sample);
+ S.entries=es.filter(e=>!(e&&e.sample)).map(cleanE).filter(Boolean);
+ if(hadSamples)save();
  type=d&&d.draft&&d.draft.t==='in'?'in':'out';
  resetForm();
  if(d&&d.draft){const f=d.draft;if(f.cat&&CATS[type].includes(f.cat))$('cat').value=f.cat;$('amt').value=f.amt||'';$('desc').value=f.desc||'';if(f.date)$('date').value=f.date}
